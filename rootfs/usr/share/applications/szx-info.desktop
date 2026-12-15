@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=About szx Linux
+Name[ar]=حول szx لينكس
+Comment=Show szx Linux system information
+Comment[ar]=عرض معلومات نظام szx لينكس
+Exec=xfce4-terminal --title="szx Linux" --command="szx-info"
+Icon=szx-linux
+Terminal=false
+Categories=System;About;

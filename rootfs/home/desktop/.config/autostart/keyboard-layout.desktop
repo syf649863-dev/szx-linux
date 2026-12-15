@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Keyboard layout
+Name[ar]=تخطيط لوحة المفاتيح
+Exec=setxkbmap -layout us,ar -option grp:alt_shift_toggle
+Terminal=false
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true

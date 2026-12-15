@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=File Manager
+Name[ar]=مدير الملفات
+Comment=Manage files and folders
+Comment[ar]=إدارة الملفات والمجلدات
+Exec=thunar %U
+Icon=system-file-manager
+Terminal=false
+Categories=System;FileManager;
+StartupNotify=true

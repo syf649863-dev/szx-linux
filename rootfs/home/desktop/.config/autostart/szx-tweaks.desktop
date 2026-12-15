@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=szx Linux appearance
+Name[ar]=مظهر szx لينكس
+Exec=/usr/local/bin/szx-tweaks
+Terminal=false
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true

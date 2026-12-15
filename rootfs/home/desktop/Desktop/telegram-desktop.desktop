@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Telegram
+Name[ar]=تيليجرام
+Comment=Telegram Desktop
+Comment[ar]=تطبيق تيليجرام لسطح المكتب
+Exec=telegram-desktop -- %u
+Icon=telegram
+Terminal=false
+Categories=Network;InstantMessaging;
+StartupNotify=true

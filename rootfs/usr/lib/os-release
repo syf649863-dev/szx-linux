@@ -1,0 +1,10 @@
+PRETTY_NAME="szx Linux 1.0 (Nova)"
+NAME="szx Linux"
+VERSION_ID="1.0"
+VERSION="1.0 (Nova)"
+VERSION_CODENAME=nova
+ID=szx
+ID_LIKE=debian
+HOME_URL="https://github.com/syf649863-dev/szx-linux"
+SUPPORT_URL="https://github.com/syf649863-dev/szx-linux/issues"
+BUG_REPORT_URL="https://github.com/syf649863-dev/szx-linux/issues"
