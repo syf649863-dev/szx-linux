@@ -1,7 +1,4 @@
 #!/bin/sh
-# Minimal XFCE startup for xrdp (proven black-screen fixes)
-
-# Clear inherited session vars that break XFCE under xrdp
 unset DBUS_SESSION_BUS_ADDRESS
 unset XDG_RUNTIME_DIR
 unset SESSION_MANAGER
@@ -20,9 +17,14 @@ export XDG_RUNTIME_DIR="/tmp/runtime-$(id -u)"
 mkdir -p "$XDG_RUNTIME_DIR"
 chmod 700 "$XDG_RUNTIME_DIR"
 
-# Start dbus and XFCE
+# dbus
 if command -v dbus-launch >/dev/null 2>&1; then
-  eval $(dbus-launch --sh-syntax --exit-with-session)
+  eval $(dbus-launch --sh-syntax)
 fi
 
+# Keep session alive: start xterm in background as safety net
+# so if XFCE exits the RDP session does not die immediately
+xterm -geometry 80x24+10+10 -title "szx-debug" &
+
+# Start XFCE - this is the main desktop
 exec startxfce4
