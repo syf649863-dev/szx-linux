@@ -2,16 +2,17 @@
 # Apply the szx Linux visual identity after the XFCE session is ready.
 sleep 2
 
-xfconf-query -c xfwm4 -p /general/use_compositing -s true 2>/dev/null || true
-xfconf-query -c xfwm4 -p /general/frame_opacity -s 92 2>/dev/null || true
-xfconf-query -c xfwm4 -p /general/popup_opacity -s 94 2>/dev/null || true
+# Compositing must stay disabled with xorgxrdp (causes black screen).
+xfconf-query -c xfwm4 -p /general/use_compositing -s false 2>/dev/null || true
+xfconf-query -c xfwm4 -p /general/frame_opacity -s 100 2>/dev/null || true
+xfconf-query -c xfwm4 -p /general/popup_opacity -s 100 2>/dev/null || true
 xfconf-query -c xfwm4 -p /general/theme -s Arc-Dark 2>/dev/null || true
 
 xfconf-query -c xsettings -p /Net/ThemeName -s Arc-Dark 2>/dev/null || true
 xfconf-query -c xsettings -p /Net/IconThemeName -s Adwaita 2>/dev/null || true
 xfconf-query -c xsettings -p /Net/FontName -s "Noto Sans Arabic 10" 2>/dev/null || true
 
-xfconf-query -c xfce4-panel -p /panels/panel-1/background-alpha -s 80 2>/dev/null || true
+xfconf-query -c xfce4-panel -p /panels/panel-1/background-alpha -s 100 2>/dev/null || true
 xfconf-query -c xfce4-panel -p /panels/panel-1/size -s 34 2>/dev/null || true
 
 # Set the wallpaper on every existing monitor/workspace property.

@@ -9,7 +9,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates curl gnupg wget \
     locales tzdata \
     xrdp xorgxrdp ssl-cert dbus-x11 dbus \
-    xfce4-session xfwm4 xfdesktop4 xfce4-panel xfce4-settings xfce4-appfinder \
+    xfce4 xfce4-session xfwm4 xfdesktop4 xfce4-panel xfce4-settings xfce4-appfinder \
     xfce4-terminal thunar thunar-archive-plugin file-roller \
     mousepad xfce4-taskmanager xfce4-screenshooter \
     arc-theme gtk2-engines-murrine gtk2-engines-pixbuf gnome-themes-extra \

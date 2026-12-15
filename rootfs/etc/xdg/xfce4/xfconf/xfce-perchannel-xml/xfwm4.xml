@@ -4,11 +4,11 @@
     <property name="theme" type="string" value="Arc-Dark"/>
     <property name="title_font" type="string" value="Noto Sans Arabic 10"/>
     <property name="title_alignment" type="string" value="center"/>
-    <property name="use_compositing" type="bool" value="true"/>
-    <property name="frame_opacity" type="int" value="92"/>
-    <property name="popup_opacity" type="int" value="94"/>
-    <property name="move_opacity" type="int" value="90"/>
-    <property name="resize_opacity" type="int" value="90"/>
+    <property name="use_compositing" type="bool" value="false"/>
+    <property name="frame_opacity" type="int" value="100"/>
+    <property name="popup_opacity" type="int" value="100"/>
+    <property name="move_opacity" type="int" value="100"/>
+    <property name="resize_opacity" type="int" value="100"/>
     <property name="box_move" type="bool" value="false"/>
     <property name="box_resize" type="bool" value="false"/>
     <property name="snap_to_windows" type="bool" value="true"/>
