@@ -8,24 +8,25 @@ ENV DEBIAN_FRONTEND=noninteractive \
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates curl gnupg wget \
     locales tzdata \
-    xrdp xorgxrdp ssl-cert dbus-x11 dbus \
-    xfce4 xfce4-session xfwm4 xfdesktop4 xfce4-panel xfce4-settings xfce4-appfinder \
-    xfce4-terminal thunar thunar-archive-plugin file-roller \
-    mousepad xfce4-taskmanager xfce4-screenshooter \
+    xrdp xorgxrdp ssl-cert \
+    dbus-x11 dbus \
+    xfce4 xfce4-terminal thunar \
+    xterm \
     arc-theme gtk2-engines-murrine gtk2-engines-pixbuf gnome-themes-extra \
     adwaita-icon-theme fonts-inter \
-    adduser \
-    x11-xserver-utils x11-xkb-utils xauth \
+    adduser sudo \
+    x11-xserver-utils x11-xkb-utils xauth xinit \
     fonts-noto-core fonts-noto-color-emoji fonts-dejavu-core fonts-liberation \
     fonts-hosny-amiri fonts-kacst \
     less zip unzip p7zip-full \
     libnss3-tools \
+    procps iproute2 \
     && sed -i 's/^# *\(ar_SA.UTF-8\)/\1/' /etc/locale.gen \
     && sed -i 's/^# *\(en_US.UTF-8\)/\1/' /etc/locale.gen \
     && locale-gen \
     && rm -rf /var/lib/apt/lists/*
 
-# Chrome is installed on Railway's amd64 runtime. Chromium is a fallback on other architectures.
+# Chrome on amd64, Chromium otherwise
 RUN install -d -m 0755 /etc/apt/keyrings \
     && if [ "$(dpkg --print-architecture)" = "amd64" ]; then \
          curl -fsSL https://dl.google.com/linux/linux_signing_key.pub \
@@ -42,15 +43,19 @@ RUN install -d -m 0755 /etc/apt/keyrings \
     && apt-get install -y --no-install-recommends telegram-desktop \
     && rm -rf /var/lib/apt/lists/*
 
-RUN useradd -m -u 1000 -s /bin/bash szx
+RUN useradd -m -u 1000 -s /bin/bash szx \
+    && echo "szx ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/szx \
+    && chmod 0440 /etc/sudoers.d/szx
 
 COPY rootfs/ /
 
 RUN chmod 0755 /usr/local/bin/start-rdp.sh /usr/local/bin/chrome /usr/local/bin/szx-tweaks /usr/local/bin/szx-info /etc/xrdp/startwm.sh \
     && chown -R szx:szx /home/szx \
-    && find /home/szx/Desktop -type f -name '*.desktop' -exec chmod 0755 {} \; \
-    && chmod 0755 /usr/share/applications/*.desktop \
-    && gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null
+    && find /home/szx -type f -name '*.desktop' -exec chmod 0755 {} \; \
+    && find /home/szx -name '.xsession' -exec chmod 0755 {} \; \
+    && chmod 0755 /usr/share/applications/*.desktop 2>/dev/null || true \
+    && gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null || true \
+    && adduser xrdp ssl-cert 2>/dev/null || true
 
 EXPOSE 3389
 
