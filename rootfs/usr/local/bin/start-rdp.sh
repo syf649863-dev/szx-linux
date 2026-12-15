@@ -21,34 +21,33 @@ cleanup() {
 
 echo "$RDP_USER:$RDP_PASSWORD" | chpasswd
 
-sed -i "s|^port=.*|port=${RDP_PORT}|" /etc/xrdp/xrdp.ini || true
-sed -i "s|^#*security_layer=.*|security_layer=negotiate|" /etc/xrdp/xrdp.ini || true
-sed -i "s|^#*crypt_level=.*|crypt_level=low|" /etc/xrdp/xrdp.ini || true
-sed -i "s|^#*allow_channels=.*|allow_channels=true|" /etc/xrdp/xrdp.ini || true
-sed -i "s|^#*bitmap_compression=.*|bitmap_compression=true|" /etc/xrdp/xrdp.ini || true
+# Port
+sed -i "0,/^port=.*/s//port=${RDP_PORT}/" /etc/xrdp/xrdp.ini
 
-# Keep sessions alive - do not kill on disconnect
-sed -i "s|^#*AllowRootLogin=.*|AllowRootLogin=false|" /etc/xrdp/sesman.ini || true
-sed -i "s|^#*MaxSessions=.*|MaxSessions=5|" /etc/xrdp/sesman.ini || true
-sed -i "s|^#*KillDisconnected=.*|KillDisconnected=false|" /etc/xrdp/sesman.ini || true
-# Long limit if KillDisconnected is ever true
-sed -i "s|^#*DisconnectedTimeLimit=.*|DisconnectedTimeLimit=0|" /etc/xrdp/sesman.ini || true
-# Idle disconnect off
-sed -i "s|^#*IdleTimeLimit=.*|IdleTimeLimit=0|" /etc/xrdp/sesman.ini || true
+# Back to TLS - this allowed connection before (black screen phase)
+sed -i "s/^#\?security_layer=.*/security_layer=tls/" /etc/xrdp/xrdp.ini
+sed -i "s/^#\?crypt_level=.*/crypt_level=high/" /etc/xrdp/xrdp.ini
+sed -i "s/^#\?allow_channels=.*/allow_channels=true/" /etc/xrdp/xrdp.ini
+
+# sesman - keep sessions
+sed -i "s/^#\?AllowRootLogin=.*/AllowRootLogin=false/" /etc/xrdp/sesman.ini
+sed -i "s/^#\?MaxSessions=.*/MaxSessions=10/" /etc/xrdp/sesman.ini
+sed -i "s/^#\?KillDisconnected=.*/KillDisconnected=false/" /etc/xrdp/sesman.ini
+sed -i "s/^#\?DisconnectedTimeLimit=.*/DisconnectedTimeLimit=0/" /etc/xrdp/sesman.ini
+sed -i "s/^#\?IdleTimeLimit=.*/IdleTimeLimit=0/" /etc/xrdp/sesman.ini
 
 chmod 0755 /etc/xrdp/startwm.sh
 chmod 0755 /home/szx/.xsession 2>/dev/null || true
-chown szx:szx /home/szx/.xsession 2>/dev/null || true
+chown -R szx:szx /home/szx
 
 mkdir -p /run/xrdp/sockdir /var/log/xrdp /tmp/.X11-unix
 chmod 1777 /tmp/.X11-unix
 chown -R xrdp:xrdp /run/xrdp /var/log/xrdp 2>/dev/null || true
 adduser xrdp ssl-cert >/dev/null 2>&1 || true
 
-rm -f /var/run/xrdp/xrdp*.pid /var/run/xrdp/sesman*.pid 2>/dev/null || true
-rm -f /var/run/xrdp/sesman.socket 2>/dev/null || true
+rm -f /var/run/xrdp/*.pid /var/run/xrdp/sesman.socket 2>/dev/null || true
 
-echo "Starting szx Linux RDP for user ${RDP_USER} on TCP port ${RDP_PORT}"
+echo "Starting szx Linux RDP (DIAGNOSTIC: xterm only) for user ${RDP_USER} on port ${RDP_PORT}"
 trap cleanup TERM INT EXIT
 
 xrdp-sesman --nodaemon &
@@ -62,9 +61,8 @@ done
 
 xrdp --nodaemon &
 XRDP_PID=$!
-
 sleep 1
-echo "xrdp and sesman are running. Ready for connections."
+echo "Ready for connections (xterm diagnostic mode)."
 
 while true; do
     if ! kill -0 "$SESMAN_PID" 2>/dev/null; then
