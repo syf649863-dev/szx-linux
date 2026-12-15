@@ -1,5 +1,13 @@
 #!/bin/sh
-exec /usr/bin/google-chrome-stable \
+set -eu
+
+if command -v google-chrome-stable >/dev/null 2>&1; then
+    BROWSER="/usr/bin/google-chrome-stable"
+else
+    BROWSER="$(command -v chromium)"
+fi
+
+exec "$BROWSER" \
     --no-sandbox \
     --disable-dev-shm-usage \
     --disable-gpu \

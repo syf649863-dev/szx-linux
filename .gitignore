@@ -1,0 +1,14 @@
+# Secrets and local overrides
+.env
+.env.*
+*.secret
+
+# Local volumes and build artifacts
+volumes/
+*.tar
+*.tar.gz
+
+# IDE and operating-system files
+.vscode/
+.idea/
+.DS_Store
