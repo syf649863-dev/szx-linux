@@ -1,46 +1,69 @@
 #!/bin/bash
-set -euo pipefail
+set -Eeuo pipefail
 
-RDP_USER="${RDP_USER:-szx}"
+# Railway TCP Proxy targets one fixed internal RDP port.
+readonly RDP_USER="szx"
+readonly RDP_PORT=3389
 RDP_PASSWORD="${RDP_PASSWORD:-}"
-RDP_PORT="${RDP_PORT:-3389}"
 
-if [ -z "$RDP_PASSWORD" ]; then
-    echo "ERROR: RDP_PASSWORD must be set as a Railway variable." >&2
+fail() {
+    echo "ERROR: $*" >&2
     exit 1
-fi
+}
 
-case "$RDP_USER" in
-    [a-z_][a-z0-9_-]*) ;;
-    *) echo "ERROR: RDP_USER must be a valid lowercase Linux username." >&2; exit 1 ;;
-esac
+cleanup() {
+    trap - TERM INT EXIT
+    echo "Stopping szx Linux RDP services..."
+    kill -TERM "${XRDP_PID:-}" "${SESMAN_PID:-}" 2>/dev/null || true
+    wait "${XRDP_PID:-}" "${SESMAN_PID:-}" 2>/dev/null || true
+}
 
-case "$RDP_PORT" in
-    ''|*[!0-9]*) echo "ERROR: RDP_PORT must be a numeric TCP port." >&2; exit 1 ;;
-esac
+[ -n "$RDP_PASSWORD" ] || fail "RDP_PASSWORD must be set as a Railway variable."
 
-# Create the account when a custom username is supplied.
-if ! id "$RDP_USER" >/dev/null 2>&1; then
-    useradd -m -s /bin/bash -G sudo "$RDP_USER"
-    echo "$RDP_USER ALL=(ALL) NOPASSWD:ALL" > "/etc/sudoers.d/$RDP_USER"
-    chmod 0440 "/etc/sudoers.d/$RDP_USER"
-    cp -a /home/desktop/. "/home/$RDP_USER/" 2>/dev/null || true
-    chown -R "$RDP_USER:$RDP_USER" "/home/$RDP_USER"
-fi
-
-# Railway passes the password as a runtime secret; never bake it into the image.
+# Railway injects this at runtime. It never appears in the image or repository.
 echo "$RDP_USER:$RDP_PASSWORD" | chpasswd
 
-echo "Starting szx Linux RDP for user '$RDP_USER' on TCP port $RDP_PORT"
+# Keep xrdp listening on the same port Railway TCP Proxy targets.
+sed -i '0,/^port=.*/s//port=3389/' /etc/xrdp/xrdp.ini
 
-# The first port= entry is the public xrdp listener in [Globals].
-sed -i "0,/^port=.*/s//port=${RDP_PORT}/" /etc/xrdp/xrdp.ini
+# Harden obvious insecure defaults for a public RDP endpoint.
+sed -i 's/^#\?security_layer=.*/security_layer=tls/' /etc/xrdp/xrdp.ini
+sed -i 's/^#\?crypt_level=.*/crypt_level=high/' /etc/xrdp/xrdp.ini
+sed -i 's/^#\?allow_channels=.*/allow_channels=false/' /etc/xrdp/xrdp.ini
+sed -i 's/^#\?AllowRootLogin=.*/AllowRootLogin=false/' /etc/xrdp/sesman.ini
+sed -i 's/^#\?MaxSessions=.*/MaxSessions=1/' /etc/xrdp/sesman.ini
 
 mkdir -p /run/xrdp/sockdir /var/log/xrdp
 chown -R xrdp:xrdp /run/xrdp /var/log/xrdp
 
-# Start the session manager, then keep the RDP listener in the foreground.
-xrdp-sesman --nodaemon &
-sleep 1
+# Ensure xrdp can read its TLS material on Debian-based images.
+adduser xrdp ssl-cert >/dev/null 2>&1 || true
 
-exec xrdp --nodaemon
+echo "Starting szx Linux RDP for user '$RDP_USER' on TCP port $RDP_PORT"
+trap cleanup TERM INT EXIT
+
+xrdp-sesman --nodaemon &
+SESMAN_PID=$!
+
+# Wait briefly for the session manager to remain alive before starting xrdp.
+for _ in $(seq 1 20); do
+    kill -0 "$SESMAN_PID" 2>/dev/null || fail "xrdp-sesman exited during startup."
+    [ -S /var/run/xrdp/sesman.socket ] && break
+    sleep 0.1
+done
+
+xrdp --nodaemon &
+XRDP_PID=$!
+
+# A Railway restart must occur if either core process exits.
+while true; do
+    if ! kill -0 "$SESMAN_PID" 2>/dev/null; then
+        wait "$SESMAN_PID" || true
+        fail "xrdp-sesman exited unexpectedly."
+    fi
+    if ! kill -0 "$XRDP_PID" 2>/dev/null; then
+        wait "$XRDP_PID" || true
+        fail "xrdp exited unexpectedly."
+    fi
+    sleep 2
+done

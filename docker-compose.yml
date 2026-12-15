@@ -4,8 +4,6 @@ services:
     ports:
       - "3389:3389"
     environment:
-      RDP_USER: szx
       RDP_PASSWORD: change-me-before-use
-      RDP_PORT: 3389
     shm_size: "512m"
     restart: unless-stopped

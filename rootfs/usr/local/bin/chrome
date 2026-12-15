@@ -7,8 +7,13 @@ else
     BROWSER="$(command -v chromium)"
 fi
 
+EXTRA_FLAGS=""
+if [ "${SZX_CHROME_NO_SANDBOX:-false}" = "true" ]; then
+    EXTRA_FLAGS="--no-sandbox"
+fi
+
 exec "$BROWSER" \
-    --no-sandbox \
+    $EXTRA_FLAGS \
     --disable-dev-shm-usage \
     --disable-gpu \
     --password-store=basic \

@@ -8,8 +8,8 @@
 - XFCE خفيف مع مظهر Arc-Dark، شفافية مركبة ناعمة، وخلفية زجاجية حديثة.
 - واجهة ولغة عربية: `ar_SA.UTF-8`، خطوط Noto Arabic وAmiri وKACST، وتبديل لوحة مفاتيح عربي/إنجليزي عبر `Alt` + `Shift`.
 - Google Chrome في بيئة Railway (amd64)؛ Chromium كخيار توافق عند البناء على معماريات أخرى.
-- Telegram Desktop، مدير الملفات Thunar، أرشفة الملفات، محرر Mousepad، Geany، قارئ PDF، مشغل MPV، الطرفية، Git، SSH، وأدوات ضغط الملفات.
-- xrdp على منفذ قابل للتخصيص، مع اسم مستخدم وكلمة مرور من متغيرات Railway فقط.
+- Telegram Desktop، مدير الملفات Thunar، أرشفة الملفات، محرر Mousepad، الطرفية، وأدوات ضغط الملفات.
+- xrdp على المنفذ الداخلي الثابت `3389`، مع كلمة مرور تُمرر من متغير Railway فقط.
 
 ## متطلبات Railway
 
@@ -22,10 +22,7 @@
 
    | المفتاح | القيمة |
    |---|---|
-   | `RDP_USER` | اسم مستخدم صغير، مثال: `szx` |
-   | `RDP_PASSWORD` | كلمة مرور قوية وفريدة |
-   | `RDP_PORT` | `3389` |
-
+   | `RDP_PASSWORD` | كلمة مرور قوية وفريدة لحساب `szx` |
    لا تضع كلمة المرور في Git أو Dockerfile.
 
 3. انشر الخدمة، ثم من **Settings → Networking → TCP Proxy** أنشئ TCP Proxy للمنفذ الداخلي `3389`.
@@ -34,21 +31,19 @@
 
    ```text
    Host: abc.proxy.rlwy.net:12345
-   Username: القيمة في RDP_USER
+   Username: szx
    Password: القيمة في RDP_PASSWORD
    ```
 
-> Railway يسمح حاليًا بـ TCP Proxy واحد لكل خدمة. لا تستخدم منفذ Railway الخارجي كمنفذ داخلي؛ أدخل `3389` في إعداد TCP Proxy.
+> Railway يسمح حاليًا بـ TCP Proxy واحد لكل خدمة. لا تستخدم منفذ Railway الخارجي كمنفذ داخلي؛ أدخل `3389` في إعداد TCP Proxy. خدمة szx Linux تثبّت هذا المنفذ عمدًا كي لا يقع تعارض بين إعداد الخدمة وإعداد الوكيل.
 
 ## CLI اختياري
 
-بعد `railway login`، من داخل المجلد:
+بعد ربط المشروع والخدمة في Railway، من داخل المجلد:
 
 ```bash
 railway up --new --name szx-linux
-railway variable set RDP_USER=szx --skip-deploys
 printf '%s' 'YOUR_STRONG_PASSWORD' | railway variable set RDP_PASSWORD --stdin --skip-deploys
-railway variable set RDP_PORT=3389
 railway tcp-proxy create --port 3389
 ```
 
@@ -71,11 +66,13 @@ docker compose up --build
 - غيّر كلمة المرور فورًا إذا تسربت أو شاركت الرابط.
 - RDP المعروض عبر الإنترنت يجب أن يملك كلمة مرور طويلة وفريدة.
 - لا تضف كلمة المرور إلى commits أو screenshots أو رسائل عامة.
-- أضف Volume إلى `/home/<RDP_USER>` إذا أردت الاحتفاظ بالإعدادات وملفات المستخدم بين عمليات إعادة النشر.
+- لا تقبل الخدمة مستخدم `root` ولا تمنح حساب RDP صلاحيات root أو `sudo`.
+- أضف Volume إلى `/home/szx` إذا أردت الاحتفاظ بالإعدادات وملفات المستخدم بين عمليات إعادة النشر.
+- استخدم نسخة خدمة واحدة فقط؛ توزيع Railway اتصالات TCP بين النسخ لا يناسب سطح مكتب شخصيًا واحدًا.
 
 ## بنية المشروع
 
 - `Dockerfile`: صورة Debian خفيفة وبناء سطح المكتب.
 - `rootfs/`: هوية szx Linux، إعدادات XFCE، الخلفية، واختصارات سطح المكتب.
-- `railway.toml`: إعدادات بناء وتشغيل Railway.
+- `Dockerfile`: يكتشفه Railway تلقائيًا لبناء الخدمة وتشغيلها.
 - `docker-compose.yml`: اختبار محلي فقط.
