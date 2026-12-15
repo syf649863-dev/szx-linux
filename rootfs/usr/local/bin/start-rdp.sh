@@ -26,18 +26,32 @@ echo "$RDP_USER:$RDP_PASSWORD" | chpasswd
 # Keep xrdp listening on the same port Railway TCP Proxy targets.
 sed -i '0,/^port=.*/s//port=3389/' /etc/xrdp/xrdp.ini
 
-# Harden obvious insecure defaults for a public RDP endpoint.
-sed -i 's/^#\?security_layer=.*/security_layer=tls/' /etc/xrdp/xrdp.ini
+# Prefer negotiate over forced TLS for better client + Railway TCP proxy compatibility.
+# Forced TLS + high crypt often causes black screen / immediate disconnect through proxies.
+sed -i 's/^#\?security_layer=.*/security_layer=negotiate/' /etc/xrdp/xrdp.ini
 sed -i 's/^#\?crypt_level=.*/crypt_level=high/' /etc/xrdp/xrdp.ini
-sed -i 's/^#\?allow_channels=.*/allow_channels=false/' /etc/xrdp/xrdp.ini
+sed -i 's/^#\?allow_channels=.*/allow_channels=true/' /etc/xrdp/xrdp.ini
 sed -i 's/^#\?AllowRootLogin=.*/AllowRootLogin=false/' /etc/xrdp/sesman.ini
 sed -i 's/^#\?MaxSessions=.*/MaxSessions=1/' /etc/xrdp/sesman.ini
+sed -i 's/^#\?KillDisconnected=.*/KillDisconnected=true/' /etc/xrdp/sesman.ini
+sed -i 's/^#\?DisconnectedTimeLimit=.*/DisconnectedTimeLimit=60/' /etc/xrdp/sesman.ini
+
+# Ensure startwm uses our script
+if [ -f /etc/xrdp/startwm.sh ]; then
+    chmod 0755 /etc/xrdp/startwm.sh
+fi
 
 mkdir -p /run/xrdp/sockdir /var/log/xrdp
 chown -R xrdp:xrdp /run/xrdp /var/log/xrdp
 
 # Ensure xrdp can read its TLS material on Debian-based images.
 adduser xrdp ssl-cert >/dev/null 2>&1 || true
+
+# Ensure user session file exists and is executable
+if [ -f /home/szx/.xsession ]; then
+    chown szx:szx /home/szx/.xsession
+    chmod 0755 /home/szx/.xsession
+fi
 
 echo "Starting szx Linux RDP for user '$RDP_USER' on TCP port $RDP_PORT"
 trap cleanup TERM INT EXIT
